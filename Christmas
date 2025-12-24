@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Christmas Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+<style>
+  body, html {
+    margin:0;
+    padding:0;
+    height:100%;
+    font-family: 'Dancing Script', cursive;
+    background-color: #f9f9f9;
+    overflow:hidden;
+  }
+  canvas#snow {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
+  }
+  .page {
+    display:none;
+    height:100vh;
+    width:100%;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:20px;
+    box-sizing:border-box;
+    animation: fade 1s ease;
+  }
+  .show { display:flex; }
+  h1, p {
+    margin:10px 0;
+    color:#222;
+    font-size:3em;
+  }
+  .message { font-size:2em; margin-top:20px; }
+  button {
+    padding:15px 30px;
+    font-size:1.5em;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    background:#ff6961;
+    color:white;
+    margin-top:20px;
+    transition: 0.3s;
+  }
+  button:hover { background:#ff4c4c; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  /* Math notebook background */
+  body::before {
+    content:"";
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background-size:40px 40px;
+    background-image:
+      linear-gradient(to right, #ddd 1px, transparent 1px),
+      linear-gradient(to bottom, #ddd 1px, transparent 1px);
+    z-index:-1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<!-- Page 1 -->
+<div class="page show" id="p1">
+  <h1>🎁</h1>
+  <p>Tap Me</p>
+</div>
+
+<!-- Page 2 -->
+<div class="page" id="p2">
+  <h1 id="typing"></h1>
+  <button onclick="nextPage(2)">Next</button>
+</div>
+
+<!-- Page 3 -->
+<div class="page" id="p3">
+  <p class="message">🎄 Our very first Christmas together, my love.<br>💖 I promise to always stand by your side, forever and always.</p>
+  <button onclick="nextPage(3)">Next</button>
+</div>
+
+<!-- Page 4 -->
+<div class="page" id="p4">
+  <h1>🎅 Happy Christmas my Babu! 🎄</h1>
+  <p style="font-size:1.5em; margin-top:30px;">Thanks ❤️</p>
+</div>
+
+<script>
+// Page Navigation
+function nextPage(current){
+  document.getElementById("p"+current).classList.remove("show");
+  document.getElementById("p"+(current+1)).classList.add("show");
+}
+
+// Page 1 Tap
+document.getElementById("p1").addEventListener("click",()=>{ nextPage(1); startTyping(); });
+
+// Typing effect for Page 2
+const text = "HII RISHIKA";
+let index = 0;
+function startTyping(){
+  const element = document.getElementById("typing");
+  element.textContent = "";
+  index = 0;
+  let interval = setInterval(()=>{
+    element.textContent += text[index];
+    index++;
+    if(index>=text.length) clearInterval(interval);
+  },200);
+}
+
+// Snow animation
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let width = canvas.width = window.innerWidth;
+let height = canvas.height = window.innerHeight;
+let snowflakes = [];
+for(let i=0;i<150;i++){
+  snowflakes.push({x:Math.random()*width, y:Math.random()*height, r:Math.random()*3+1, d:Math.random()});
+}
+function drawSnow(){
+  ctx.clearRect(0,0,width,height);
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  for(let i=0;i<snowflakes.length;i++){
+    let f=snowflakes[i];
+    ctx.moveTo(f.x,f.y);
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2,true);
+  }
+  ctx.fill();
+  updateSnow();
+}
+function updateSnow(){
+  for(let i=0;i<snowflakes.length;i++){
+    let f=snowflakes[i];
+    f.y += Math.pow(f.d,2)+1;
+    f.x += Math.sin(f.y*0.01)*2;
+    if(f.y>height){ f.y=0; f.x=Math.random()*width; }
+  }
+}
+setInterval(drawSnow,33);
+window.addEventListener('resize',()=>{
+  width=canvas.width=window.innerWidth;
+  height=canvas.height=window.innerHeight;
+});
+</script>
+
+</body>
+</html>
